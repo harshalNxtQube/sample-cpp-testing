@@ -88,6 +88,29 @@ The executable is:
 build/bms_uvcan_simulator
 ```
 
+### Fix VS Code include errors
+
+The project exports CMake's compiler and include settings to
+`build/compile_commands.json`. The workspace setting in `.vscode/settings.json`
+points the Microsoft C/C++ extension at that database. To create it:
+
+1. Open the **project root folder** in VS Code (the folder containing
+   `CMakeLists.txt`), not just `src/`.
+2. Install Microsoft's **C/C++** extension if it is not already installed.
+3. Configure the project from a terminal in the project root:
+
+   ```sh
+   cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+   ```
+
+4. In VS Code, run **Developer: Reload Window** from the Command Palette.
+   If diagnostics remain stale, run **C/C++: Reset IntelliSense Database**.
+
+The compile database includes this project's `include/` directory and the
+correct C++17/compiler options, so headers such as
+`bms/adapters/command_line_options.hpp` resolve without manually maintaining
+include paths. Reconfigure CMake if you use a different build directory.
+
 ## Run the simulator
 
 Start the default scenario with:

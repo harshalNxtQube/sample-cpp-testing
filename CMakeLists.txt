@@ -5,6 +5,7 @@ include(CTest)
 include(GNUInstallDirs)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BMS_ENABLE_SANITIZERS "Enable address and undefined-behavior sanitizers" OFF)
 
 add_library(bms_project_options INTERFACE)
