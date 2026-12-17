@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(bms_uvcan_simulator VERSION 1.0.0 LANGUAGES CXX)
 
+include(CTest)
 include(GNUInstallDirs)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -59,3 +60,37 @@ target_link_libraries(bms_uvcan_simulator PRIVATE bms_adapters)
 install(TARGETS bms_uvcan_simulator
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+if(BUILD_TESTING)
+    find_package(GTest 1.14 CONFIG QUIET)
+    if(NOT GTest_FOUND)
+        include(FetchContent)
+        if(POLICY CMP0135)
+            cmake_policy(SET CMP0135 NEW)
+        endif()
+        FetchContent_Declare(googletest
+            URL https://github.com/google/googletest/archive/b514bdc898e2951020cbdca1304b75f5950d1f59.tar.gz
+            URL_HASH SHA256=9257316d65d6259f6596bc4fa5464092305ab3f3d9dc6d7e5780ab462d8baa64
+        )
+        set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+        set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+        FetchContent_MakeAvailable(googletest)
+    endif()
+
+    add_executable(bms_unit_tests
+        tests/unit/battery_simulator_test.cpp
+        tests/unit/battery_simulation_service_test.cpp
+        tests/unit/command_line_options_test.cpp
+        tests/unit/console_battery_publisher_test.cpp
+    )
+    target_link_libraries(bms_unit_tests PRIVATE
+        bms_adapters
+        GTest::gtest_main
+    )
+
+    include(GoogleTest)
+    gtest_discover_tests(bms_unit_tests
+        DISCOVERY_MODE PRE_TEST
+        PROPERTIES TIMEOUT 5
+    )
+endif()
